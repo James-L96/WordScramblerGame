@@ -16,7 +16,8 @@ class WordScrambleGame:
         self.available_words = self.words.copy()
 
     def word_randomizer(self): #randomize the word
-        original = random.choice(self.words)
+        original = random.choice(self.available_words) #Picks a random word
+        self.available_words.remove(original) #Removes it from being used again
         scrambled_list = list(original)
         random.shuffle(scrambled_list)
         scrambled = ''.join(scrambled_list)
@@ -31,21 +32,22 @@ class WordScrambleGame:
             return True
     
     def play_game(self):
-        for round in range(5):
-            original, scrambled = self.word_randomizer(original)
+        for round_num in range(5):
+            original, scrambled = self.word_randomizer()
             print(scrambled)
-            guess = input(f'Round {round + 1}. Your guess: ')
+            guess = input(f'Round {round_num + 1}. Your guess: ')
             
             while not self.is_valid_guess(guess):
-                guess = input(f'Round {round + 1}. Your guess: ') # increment the round
+                guess = input(f'Round {round_num + 1}. Your guess: ') # increment the round
             if guess == original:
                 print('That is correct!')
                 self.score += 1 # add point for guessed word
                 print(f'You have {self.score} point!')
                 self.correct.append(original) 
                 continue
-            print(f'Game over! You scored {self.score} points!')
-            print(f"Words you guessed correctly: {', '.join(self.correct)}")
+    #After all rounds
+        print(f'Game over! You scored {self.score} points!')
+        print(f"Words you guessed correctly: {', '.join(self.correct)}")
 
 
 game = WordScrambleGame()
