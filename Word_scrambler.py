@@ -1,19 +1,20 @@
 import random
+from words import words
 #Word bank
 #World scramble
 #Play game
 
 class WordScrambleGame:
 
-    words = [
-        'dimly', 'eagle', 'fibro', 'rowed', 'aware', 'urged'
-        ]
-    
     def __init__(self):
+        self.reset()
+    
+    def reset(self):
+        # re-initializes all variables for a new game
         self.score = 0
         self.guesses = []
         self.correct = []
-        self.available_words = self.words.copy()
+        self.available_words = words.copy() # Fresh copy
 
     def word_randomizer(self): #randomize the word
         original = random.choice(self.available_words) #Picks a random word
@@ -32,25 +33,29 @@ class WordScrambleGame:
             return True
     
     def play_game(self):
-        for round_num in range(len(self.words)):
+        for round_num in range(5):
             original, scrambled = self.word_randomizer()
             print(scrambled)
-            guess = input(f'Round {round_num + 1}. Your guess: ')
             self.guesses = [] #reset guesses for each round
+            guess = input(f'Round {round_num + 1}. Your guess: ').lower().strip()
             while not self.is_valid_guess(guess):
-                guess = input(f'Round {round_num + 1}. Your guess: ') # increment the round
+                guess = input(f'Round {round_num + 1}. Your guess: ').lower().strip() # increment the round
             if guess == original:
                 print('That is correct!')
                 self.score += 1 # add point for guessed word
                 print(f'You have {self.score} point!')
                 self.correct.append(original) 
             else:
-                print(f'Sorry, the cord was{original}')
-                continue
+                print(f'Sorry, the word was {original}')
+            
+            #Trigger the repr
+        print(self)
+    
     #After all rounds
-        print('\n --- Final Results ---')
-        print(f'Game over! You scored {self.score} out of {len(self.words)}!')
-        print(f"Words guessed correctly: {', '.join(self.correct)}")
+    def __repr__(self):
+        return (f"'\n --- Final Results ---')\n"
+        f'Game over! You scored {self.score} out of {len(words)}!\n'
+        f"Words guessed correctly: {', '.join(self.correct)}")
 
 
 game = WordScrambleGame()
