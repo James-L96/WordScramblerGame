@@ -1,8 +1,20 @@
 import random
-from words import words
-#Word bank
-#World scramble
-#Play game
+from colorama import Fore, Style, init
+import pathlib
+WORDLIST = pathlib.Path("Word_scrambler.txt")
+try:
+    words = [
+    word.upper()
+    for word in WORDLIST.read_text(encoding="utf-8").strip().split()
+    ]
+    if not words:
+        raise ValueError("Empty file.")
+except (FileNotFoundError, ValueError):
+    print("File not found!Using fallback words!")
+    #Fallback words in case of error
+    words = ["APPLE", "BANJO", "CANDY", "DREAM", "EAGLE"] 
+
+init(autoreset=True)
 
 class WordScrambleGame:
 
@@ -32,14 +44,41 @@ class WordScrambleGame:
             self.guesses.append(guess)
             return True
     
+    def get_visual_feedback(self,guess,target):
+        result = [None]* 5
+        target_chars = list(target)
+
+        # First Pass: Find Green (Correct position)
+        for i in range(5):
+            if guess[i] == target[i]:
+                result[i] = f"{Fore.GREEN}{guess[i].upper()}{Style.RESET_ALL}"
+                target_chars[i] = None # Mark as 'consumed'
+        
+        # Second Pass: Find Yellow (Wrong position) or Gray
+        for i in range(5):
+            if result[i] is not None:
+                continue
+            
+            if guess[i] in target_chars:
+                result[i] = f"{Fore.YELLOW}{guess[i].upper()}{Style.RESET_ALL}"
+                # Remove only ONE instance of the letter from target
+                target_chars[target_chars.index(guess[i])] = None 
+            else:
+                result[i] = f"{Style.DIM}{guess[i].upper()}{Style.RESET_ALL}"
+                
+        return " ".join(result)
+    
     def play_game(self):
         for round_num in range(5):
             original, scrambled = self.word_randomizer()
             print(scrambled)
             self.guesses = [] #reset guesses for each round
-            guess = input(f'Round {round_num + 1}. Your guess: ').lower().strip()
+            guess = input(f'Round {round_num + 1}. Your guess: ').upper().strip()
             while not self.is_valid_guess(guess):
-                guess = input(f'Round {round_num + 1}. Your guess: ').lower().strip() # increment the round
+                guess = input(f'Round {round_num + 1}. Your guess: ').upper().strip() # increment the round
+            
+            print(f"Result: {self.get_visual_feedback(guess, original)}")
+
             if guess == original:
                 print('That is correct!')
                 self.score += 1 # add point for guessed word
@@ -53,7 +92,7 @@ class WordScrambleGame:
     
     #After all rounds
     def __repr__(self):
-        return (f"'\n --- Final Results ---')\n"
+        return (f"'\n{Fore.MAGENTA} --- Final Results ---')\n"
         f'Game over! You scored {self.score} out of {len(words)}!\n'
         f"Words guessed correctly: {', '.join(self.correct)}")
 
