@@ -16,17 +16,22 @@ except (FileNotFoundError, ValueError):
 
 init(autoreset=True)
 
+WORD_LENGTH = 5
+NUM_ROUNDS = 5
+
 class WordScrambleGame:
 
-    def __init__(self):
+    def __init__(self, word_list):
+        self.word_list = word_list
         self.reset()
     
     def reset(self):
         # re-initializes all variables for a new game
         self.score = 0
+        self.target = random.choice(words)
         self.guesses = []
         self.correct = []
-        self.available_words = words.copy() # Fresh copy
+        self.available_words = self.word_list.copy() # Fresh copy
 
     def word_randomizer(self): #randomize the word
         original = random.choice(self.available_words) #Picks a random word
@@ -37,15 +42,15 @@ class WordScrambleGame:
         return original, scrambled 
     
     def is_valid_guess(self, guess):#check if guess is valid
-        if guess in self.guesses or len(guess) != 5:
+        if (guess in self.guesses or len(guess) != WORD_LENGTH or not guess.isalpha()):
             print('Invalid guess! Either used or not 5 letters.')
             return False
         else:
             self.guesses.append(guess)
             return True
     
-    def get_visual_feedback(self,guess,target):
-        result = [None]* 5
+    def get_visual_feedback(self, guess, target):
+        result = [None]* WORD_LENGTH
         target_chars = list(target)
 
         # First Pass: Find Green (Correct position)
@@ -69,12 +74,18 @@ class WordScrambleGame:
         return " ".join(result)
     
     def play_game(self):
-        for round_num in range(5):
+        for round_num in range(NUM_ROUNDS):
             original, scrambled = self.word_randomizer()
             print(scrambled)
             self.guesses = [] #reset guesses for each round
             guess = input(f'Round {round_num + 1}. Your guess: ').upper().strip()
+            
+            attempts = 0
             while not self.is_valid_guess(guess):
+                attempts += 1
+                if attempts > 5:
+                    print("Too many invalid gusses. Skipping.")
+                    break
                 guess = input(f'Round {round_num + 1}. Your guess: ').upper().strip() # increment the round
             
             print(f"Result: {self.get_visual_feedback(guess, original)}")
@@ -91,13 +102,13 @@ class WordScrambleGame:
         print(self)
     
     #After all rounds
-    def __repr__(self):
+    def __print__(self):
         return (f"'\n{Fore.MAGENTA} --- Final Results ---')\n"
         f'Game over! You scored {self.score} out of {len(words)}!\n'
         f"Words guessed correctly: {', '.join(self.correct)}")
 
-
-game = WordScrambleGame()
-game.play_game()
-
+#Main guard
+if __name__ == "__main__":
+    game = WordScrambleGame()
+    game.play_game()
 
