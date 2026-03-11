@@ -10,7 +10,7 @@ try:
     if not words:
         raise ValueError("Empty file.")
 except (FileNotFoundError, ValueError):
-    print("File not found!Using fallback words!")
+    print("File not found! Using fallback words!")
     #Fallback words in case of error
     words = ["APPLE", "BANJO", "CANDY", "DREAM", "EAGLE"] 
 
@@ -54,7 +54,7 @@ class WordScrambleGame:
         target_chars = list(target)
 
         # First Pass: Find Green (Correct position)
-        for i in range(5):
+        for i in range(WORD_LENGTH):
             if guess[i] == target[i]:
                 result[i] = f"{Fore.GREEN}{guess[i].upper()}{Style.RESET_ALL}"
                 target_chars[i] = None # Mark as 'consumed'
@@ -84,7 +84,7 @@ class WordScrambleGame:
             while not self.is_valid_guess(guess):
                 attempts += 1
                 if attempts > 5:
-                    print("Too many invalid gusses. Skipping.")
+                    print("Too many invalid guesses. Skipping.")
                     break
                 guess = input(f'Round {round_num + 1}. Your guess: ').upper().strip() # increment the round
             
@@ -102,13 +102,13 @@ class WordScrambleGame:
         print(self)
     
     #After all rounds
-    def __print__(self):
+    def __str__(self):
         return (f"'\n{Fore.MAGENTA} --- Final Results ---')\n"
         f'Game over! You scored {self.score} out of {len(words)}!\n'
         f"Words guessed correctly: {', '.join(self.correct)}")
 
 #Main guard
 if __name__ == "__main__":
-    game = WordScrambleGame()
+    game = WordScrambleGame(words)
     game.play_game()
 
